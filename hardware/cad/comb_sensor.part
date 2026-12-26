@@ -1,0 +1,20 @@
+partdown 3
+part "Dry comb sensor" {
+  material "TPU, silver coated" (density: 1300 kg/m3)
+  color "#c9ccd1"
+  bought
+  designation "Dry EEG comb electrode, soft, 18 mm"
+  param d = 18 mm in 14..20 mm "Diameter"
+  param reach = 6.5 mm in 4..9 mm "Length of the prongs"
+  sketch disc_plan on xy { disc = circle(d: d) }
+  disc = extrude(disc_plan, 2.5 mm)
+  disc_rim = fillet(edges(disc.top, disc.sides), 1 mm)
+  // Soft blunt prongs reach the scalp through hair.
+  sketch prong_plan on xy(2 mm) { prongs = repeat(circle(d: 2.4 mm), at: ring(center: [0, 0], d: 12 mm, count: 8)) + circle(d: 2.4 mm) + spin(circle(d: 2.4 mm, center: [3.2 mm, 0]), count: 3) - circle(d: 2.4 mm) }
+  prongs = extrude(prong_plan, reach + 0.5 mm)
+  blunt = fillet(edges(prongs.end), 1 mm)
+  // The stud carries the signal through the band.
+  sketch stud_plan on disc.bottom { stud = circle(d: 4 mm) }
+  stud = extrude(stud_plan, 4 mm)
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

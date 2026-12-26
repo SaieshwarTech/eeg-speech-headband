@@ -1,0 +1,14 @@
+partdown 3
+part "Sensor cap" {
+  material "PA12"
+  color "#2f8f8a"
+  made by print(process: "SLS")
+  or made by injection_mold, material "ABS"
+  param d = 14 mm in 12..16 mm "Diameter"
+  // Covers the stud and its wire, and marks where each sensor sits.
+  sketch disc_plan on xy { disc = circle(d: d) }
+  cap = extrude(disc_plan, 4 mm)
+  dome = fillet(edges(cap.top, cap.sides), 2.5 mm)
+  stud_room = hole(cap.bottom, at: [0, 0], d: 6 mm, depth: 2.2 mm)
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

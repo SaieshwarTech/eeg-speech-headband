@@ -1,0 +1,61 @@
+partdown 3
+part "Speaker unit body" {
+  material "ABS"
+  color "#f4f5f2"
+  made by injection_mold
+  or made by print, material "PETG"
+  param width = 180 mm in 170..220 mm "Width"
+  param depth = 90 mm in 80..110 mm "Depth at the foot"
+  param height = 141 mm in 135..170 mm "Height"
+  param top_depth = 44 mm in 36..60 mm "Depth at the top"
+  param wall = 3 mm in 2.5..4 mm "Wall"
+  let yf = -depth / 2
+  let yb = depth / 2
+  let run = depth - top_depth
+  let slant = sqrt(run * run + height * height)
+  let up_y = run / slant
+  let up_z = height / slant
+
+  // A wedge that leans back, so the screen faces someone in bed or a chair.
+  sketch side_view on yz {
+    outline = polygon([[yf, 0], [yb, 0], [yb, height], [yb - top_depth, height]], corner: [10 mm, 0, 0, 12 mm])
+  }
+  body = extrude(side_view, width, both: true)
+  soft_sides = fillet(edges(body.start + body.end, body.side(edge[0]) + body.side(edge[2]) + body.side(edge[3])), 8 mm)
+  hollow = shell(open: body.back, wall: wall)
+  // Posts take the back panel's four screws.
+  let post_at = [[-width / 2 + 8 mm, 8.5 mm], [width / 2 - 8 mm, 8.5 mm], [-width / 2 + 8 mm, height - 8.5 mm], [width / 2 - 8 mm, height - 8.5 mm]]
+  let post_at_back = [[width / 2 - 8 mm, 8.5 mm], [-width / 2 + 8 mm, 8.5 mm], [width / 2 - 8 mm, height - 8.5 mm], [-width / 2 + 8 mm, height - 8.5 mm]]
+  sketch post_plan on xz(-yb + wall + 0.2 mm) { posts = repeat(circle(d: 12 mm), at: post_at) }
+  posts = extrude(post_plan, 18 mm)
+  post_taps = hole(posts.start, at: post_at_back, thread: "M3", depth: 12 mm)
+
+  // Everything on the sloping front is placed from this frame.
+  frame face = place(origin: [0, yf, 0], z: [0, -up_z, up_y], x: [1, 0, 0])
+  sketch window_plan on face { window = rect(112 mm, 68 mm, center: [0, 97 mm], corner: 5 mm) }
+  window = cut(window_plan, depth: wall + 1.5 mm)
+  window_edge = chamfer(edges(window.walls, body.side(edge[3])), 1 mm)
+  sketch button_plan on face { holes = circle(d: 24.4 mm, center: [-8 mm, 30 mm]) + circle(d: 24.4 mm, center: [25 mm, 30 mm]) + circle(d: 30.4 mm, center: [63 mm, 30 mm]) }
+  button_holes = cut(button_plan, depth: wall + 2 mm)
+  // A round grille lets the voice out.
+  sketch grille_plan on face { grille = repeat(circle(d: 2.8 mm), at: spread(circle(d: 44 mm, center: [-56 mm, 34 mm]), step: 4.6 mm, margin: 1.6 mm, stagger: true)) }
+  grille = cut(grille_plan, depth: wall + 1 mm)
+  // The light bar on top is seen from across a room.
+  sketch bar_plan on body.top { bar = slot(from: [-46 mm, 26 mm], to: [46 mm, 26 mm], width: 8.4 mm) }
+  bar_slot = cut(bar_plan, depth: wall + 1 mm)
+  feet_seats = hole(body.bottom, at: [[-70 mm, 28 mm], [70 mm, 28 mm], [-70 mm, -32 mm], [70 mm, -32 mm]], d: 14.4 mm, depth: 1 mm)
+
+  let deep = wall + 0.05 mm
+  frame screen_seat = place(origin: [0, yf + 97 mm * up_y + deep * up_z, 97 mm * up_z - deep * up_y], z: [0, -up_z, up_y], x: [1, 0, 0])
+  frame driver_seat = place(origin: [-56 mm, yf + 34 mm * up_y + deep * up_z, 34 mm * up_z - deep * up_y], z: [0, up_z, -up_y], x: [1, 0, 0])
+  frame again_seat = place(origin: [-8 mm, yf + 30 mm * up_y, 30 mm * up_z], z: [0, -up_z, up_y], x: [1, 0, 0])
+  frame back_seat = place(origin: [25 mm, yf + 30 mm * up_y, 30 mm * up_z], z: [0, -up_z, up_y], x: [1, 0, 0])
+  frame help_seat = place(origin: [63 mm, yf + 30 mm * up_y, 30 mm * up_z], z: [0, -up_z, up_y], x: [1, 0, 0])
+  frame word_seat = place(origin: [0, yf, 0], z: [0, -up_z, up_y], x: [1, 0, 0])
+  frame bar_seat = place(origin: [0, 26 mm, height], z: [0, 0, 1], x: [1, 0, 0])
+  frame foot_a = place(origin: [-70 mm, -28 mm, 1 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame foot_b = place(origin: [70 mm, -28 mm, 1 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame foot_c = place(origin: [-70 mm, 32 mm, 1 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame foot_d = place(origin: [70 mm, 32 mm, 1 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

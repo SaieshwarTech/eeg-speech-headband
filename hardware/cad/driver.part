@@ -1,0 +1,10 @@
+partdown 3
+part "Speaker driver" {
+  material "Speaker driver" (density: 3000 kg/m3)
+  color "#3a3d40"
+  bought
+  designation "Full-range speaker 40 mm, 4 ohm, 3 W"
+  sketch half on xz { half = polygon([[0, 0], [20 mm, 0], [20 mm, 2 mm], [18.5 mm, 2 mm], [16 mm, 11 mm], [16 mm, 20 mm], [0, 20 mm]]) }
+  driver = revolve(half, axis: y)
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

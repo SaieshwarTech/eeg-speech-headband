@@ -1,0 +1,15 @@
+partdown 3
+part "Screen: word tiles" {
+  // Shows what the screen displays; it is an image, not a loose part.
+  material "Lit screen image" (density: 1000 kg/m3)
+  color "#dcefed"
+  bought
+  designation ""
+  sketch sentence_plan on xy { bar = rect(106 mm, 12 mm, center: [0, 25.5 mm], corner: 3 mm) }
+  sentence_bar = extrude(sentence_plan, 0.3 mm)
+  sketch tile_plan on xy {
+    tiles = repeat(rect(34 mm, 21.5 mm, corner: 3 mm), at: [[-36 mm, 5.5 mm], [0, 5.5 mm], [36 mm, 5.5 mm], [-36 mm, -18.5 mm], [36 mm, -18.5 mm]])
+  }
+  tiles = extrude(tile_plan, 0.3 mm)
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

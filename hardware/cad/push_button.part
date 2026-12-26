@@ -1,0 +1,17 @@
+partdown 3
+part "Large push button" {
+  material "ABS"
+  color "#a9d8d3"
+  bought
+  designation "Round push button {d:mm} mm, soft press"
+  param d = 24 mm in 20..34 mm "Hole size"
+  sketch flange_plan on xy { disc = circle(d: d + 6 mm) }
+  flange = extrude(flange_plan, 2.5 mm)
+  flange_rim = fillet(edges(flange.top, flange.sides), 1.5 mm)
+  sketch barrel_plan on flange.bottom { barrel = circle(d: d) }
+  barrel = extrude(barrel_plan, 18 mm)
+  sketch cap_plan on flange.top { cap = circle(d: d - 2 mm) }
+  cap = extrude(cap_plan, 5 mm)
+  cap_rim = fillet(edges(cap.end, cap.sides), 2.5 mm)
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

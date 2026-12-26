@@ -1,0 +1,51 @@
+partdown 3
+part "Crown arch" {
+  material "PA12"
+  color "#a9d8d3"
+  made by print(process: "SLS")
+  or made by injection_mold, material "ABS"
+
+  param inner_r = 91.8 mm in 88..98 mm "Inside radius"
+  param wall = 3 mm in 2.5..4 mm "Thickness"
+  param width = 17 mm in 14..24 mm "Width"
+  let outer_r = inner_r + wall
+
+  // An arch over the crown of the head, hinged above the ears.
+  sketch plan on xz {
+    outline = path([outer_r, -9 mm], line([outer_r, 3 mm]), arc([-outer_r, 3 mm], center: [0, 3 mm], way: ccw), line([-outer_r, -9 mm]), line([-inner_r, -9 mm]), line([-inner_r, 3 mm]), arc([inner_r, 3 mm], center: [0, 3 mm], way: cw), line([inner_r, -9 mm]))
+  }
+  arch = extrude(plan, width, both: true)
+  // Round ends where it turns on the band.
+  sketch leg_shape on yz { leg = slot(from: [0, 0], to: [0, 200 mm], width: width) }
+  round_ends = cut(leg_shape, outside: true)
+  soft_edges = fillet(edges(arch.front + arch.back, arch.sides), 1.2 mm)
+  frame across = place(origin: [110 mm, 0, 0], z: [1, 0, 0])
+  hinge_holes = hole(across, at: [0, 0], d: 4.4 mm)
+
+  // Seats for three sensors on the crown, and their caps.
+  let a = 35 deg
+  let top_r = outer_r + 2 mm
+  let floor_r = outer_r - 0.5 mm
+  let in_r = inner_r - 0.5 mm
+  frame cut_m = place(origin: [0, 0, 3 mm + top_r], z: [0, 0, 1], x: [0, 1, 0])
+  frame cut_a = place(origin: [top_r * sin(a), 0, 3 mm + top_r * cos(a)], z: [sin(a), 0, cos(a)], x: [0, 1, 0])
+  frame cut_b = place(origin: [-top_r * sin(a), 0, 3 mm + top_r * cos(a)], z: [-sin(a), 0, cos(a)], x: [0, 1, 0])
+  sketch flat_m on cut_m { ring = circle(d: 14.6 mm) }
+  seat_m = cut(flat_m, depth: 2.5 mm)
+  sketch flat_a on cut_a { ring = circle(d: 14.6 mm) }
+  seat_a = cut(flat_a, depth: 2.5 mm)
+  sketch flat_b on cut_b { ring = circle(d: 14.6 mm) }
+  seat_b = cut(flat_b, depth: 2.5 mm)
+  lead_m = hole(cut_m, at: [0, 0], d: 4.4 mm, depth: 8 mm)
+  lead_a = hole(cut_a, at: [0, 0], d: 4.4 mm, depth: 8 mm)
+  lead_b = hole(cut_b, at: [0, 0], d: 4.4 mm, depth: 8 mm)
+  frame cap_m = place(origin: [0, 0, 3 mm + floor_r], z: [0, 0, 1], x: [0, 1, 0])
+  frame cap_a = place(origin: [floor_r * sin(a), 0, 3 mm + floor_r * cos(a)], z: [sin(a), 0, cos(a)], x: [0, 1, 0])
+  frame cap_b = place(origin: [-floor_r * sin(a), 0, 3 mm + floor_r * cos(a)], z: [-sin(a), 0, cos(a)], x: [0, 1, 0])
+  frame sense_m = place(origin: [0, 0, 3 mm + in_r], z: [0, 0, -1], x: [0, 1, 0])
+  frame sense_a = place(origin: [in_r * sin(a), 0, 3 mm + in_r * cos(a)], z: [-sin(a), 0, -cos(a)], x: [0, 1, 0])
+  frame sense_b = place(origin: [-in_r * sin(a), 0, 3 mm + in_r * cos(a)], z: [sin(a), 0, -cos(a)], x: [0, 1, 0])
+  frame knob_a = place(origin: [outer_r, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame knob_b = place(origin: [-outer_r, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame hinge = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+}

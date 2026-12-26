@@ -1,0 +1,10 @@
+partdown 3
+part "Status light" {
+  material "Clear polycarbonate" (density: 1200 kg/m3)
+  color "#7ff0b0"
+  bought
+  designation "Light pipe 5.6 mm"
+  sketch plan on xy(-6 mm) { disc = circle(d: 5.6 mm) }
+  pipe = extrude(plan, 6.6 mm)
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,17 @@
+partdown 3
+part "Computer board" {
+  material "FR4" (density: 1850 kg/m3)
+  color "#1f6b4f"
+  bought
+  designation "Single-board computer, 85 x 56 mm, with Bluetooth"
+  // rough: connector places are typical of boards this size.
+  sketch plan on xz(-36 mm) { outline = rect(85 mm, 56 mm, center: [0, 88 mm], corner: 3 mm) }
+  board = extrude(plan, 1.5 mm)
+  sketch chip_plan on board.front { chips = rect(15 mm, 15 mm, center: [-10 mm, 92 mm]) + rect(12 mm, 10 mm, center: [12 mm, 92 mm]) }
+  chips = extrude(chip_plan, 2 mm)
+  color chips.end "#2b2d30"
+  sketch plug_plan on board.front { plugs = rect(16 mm, 14 mm, center: [33 mm, 76 mm]) + rect(16 mm, 14 mm, center: [33 mm, 98 mm]) }
+  plugs = extrude(plug_plan, 13 mm)
+  color plugs.end "#c9ccd1"
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,10 @@
+partdown 3
+part "Speaker unit battery" {
+  material "Li-ion pack" (density: 2300 kg/m3)
+  color "#8fa3b0"
+  bought
+  designation "Protected Li-ion pack, two 18650 cells, 76 x 38 x 20 mm"
+  sketch plan on xy(3.2 mm) { outline = rect(76 mm, 34 mm, center: [0, 22 mm], corner: 9 mm) }
+  pack = extrude(plan, 20 mm)
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabletop unit screen (simulation)</title>
+<style>
+  body{margin:0;min-height:100vh;background:#1c2932;font-family:system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto;gap:12px;padding:12px;box-sizing:border-box}
+  #say{background:#dcefed;color:#17323a;border-radius:12px;padding:16px;text-align:center;font-size:clamp(20px,4vw,34px)}
+  #tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .tile{background:#dcefed;color:#17323a;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:clamp(22px,6vw,56px);min-height:110px}
+  .lit{background:#ffc857}
+  footer{color:#dcefed;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  button,select{font:inherit;padding:12px 18px;border-radius:10px;border:0}
+</style>
+</head>
+<body>
+<div id="say" role="status">Press start. Words light up at most twice a second.</div>
+<div id="tiles"></div>
+<footer>
+  <label>Pretend the user attends to <select id="target"></select></label>
+  <button id="start">Start</button><button id="stop">Stop</button>
+  <span>Simulation only. No brain signal is read here.</span>
+</footer>
+<script>
+const SAY = {YES:"Yes.", NO:"No.", HELP:"Please help me.", PAIN:"I am in pain.",
+             WATER:"I would like some water.", TOILET:"I need the toilet."};
+const WORDS = Object.keys(SAY), SOA = 500, LIT = 400, PASSES = 6;   // SOA must stay at 500 ms or more
+const box = document.getElementById("tiles"), say = document.getElementById("say"), sel = document.getElementById("target");
+for (const w of WORDS) {
+  const d = document.createElement("div"); d.className = "tile"; d.textContent = w; box.append(d);
+  sel.add(new Option(w)); }
+let timer = null;
+function stop(msg) { clearInterval(timer); timer = null; for (const t of box.children) t.classList.remove("lit"); if (msg) say.textContent = msg; }
+function order() {
+  const out = [];
+  for (let p = 0; p < PASSES; p++) {
+    let a;
+    do { a = WORDS.map((_, i) => i);
+         for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    } while (a[0] === out.at(-1));
+    out.push(...a); }
+  return out; }
+document.getElementById("start").onclick = () => {
+  stop("Look at the word you need"); const seq = order(); let k = 0;
+  timer = setInterval(() => {
+    if (k === seq.length) {
+      const text = SAY[sel.value]; stop(text);
+      if ("speechSynthesis" in window) speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+      return; }
+    const t = box.children[seq[k++]]; t.classList.add("lit"); setTimeout(() => t.classList.remove("lit"), LIT);
+  }, SOA); };
+document.getElementById("stop").onclick = () => stop("Stopped");
+</script>
+</body>
+</html>

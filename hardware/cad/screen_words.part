@@ -1,0 +1,19 @@
+partdown 3
+part "Screen: words" {
+  // The words on the screen, large enough to read from a bed.
+  material "Lit screen image" (density: 1000 kg/m3)
+  color "#17323a"
+  bought
+  designation ""
+  sketch words_plan on xy(0.3 mm) {
+    say = text("I would like some water", height: 4.6 mm, font: sans, at: [0, 23.4 mm], align: center)
+    w1 = text("YES", height: 6 mm, font: bold, at: [-36 mm, 2.5 mm], align: center)
+    w2 = text("NO", height: 6 mm, font: bold, at: [0, 2.5 mm], align: center)
+    w3 = text("HELP", height: 6 mm, font: bold, at: [36 mm, 2.5 mm], align: center)
+    w4 = text("PAIN", height: 6 mm, font: bold, at: [-36 mm, -21.5 mm], align: center)
+    w5 = text("WATER", height: 6 mm, font: bold, at: [0, -21.5 mm], align: center)
+    w6 = text("TOILET", height: 6 mm, font: bold, at: [36 mm, -21.5 mm], align: center)
+  }
+  words = extrude(words_plan, 0.4 mm)
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

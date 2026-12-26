@@ -1,0 +1,62 @@
+partdown 3
+part "Front band" {
+  material "PA12"
+  color "#f4f5f2"
+  made by print(process: "SLS")
+  or made by injection_mold, material "ABS"
+
+  param inner_r = 84 mm in 80..90 mm "Inside radius"
+  param wall = 3 mm in 2.5..4 mm "Thickness"
+  param side_h = 24 mm in 20..28 mm "Height at the sides"
+  param brow_h = 34 mm in 28..40 mm "Height at the forehead"
+  let outer_r = inner_r + wall
+  let back = 12 mm
+  let cy = -15 mm
+
+  // A U that goes round the forehead, with straight arms for sliding.
+  sketch plan on xy {
+    outline = path([-outer_r, back], line([-outer_r, cy]), arc([outer_r, cy], center: [0, cy], way: ccw), line([outer_r, back]), line([inner_r, back]), line([inner_r, cy]), arc([-inner_r, cy], center: [0, cy], way: cw), line([-inner_r, back]))
+  }
+  band = extrude(plan, brow_h)
+  // The top edge sweeps up to the forehead.
+  sketch side_view on yz {
+    outline = path([back + 1 mm, -1 mm], line([back + 1 mm, side_h]), line([-28 mm, side_h]), spline([[-45 mm, side_h + 1.5 mm], [-72 mm, brow_h - 3 mm], [-92 mm, brow_h - 0.3 mm], [-110 mm, brow_h + 0.5 mm]], smooth: start), line([-110 mm, -1 mm]))
+  }
+  sweep_up = cut(side_view, outside: true)
+  // Soft edges against skin.
+  soft_low = fillet(edges(band.bottom), 1.2 mm)
+  soft_top = fillet(edges(sweep_up.walls, band.sides), 1.2 mm)
+
+  // Seats for the two forehead sensors and their caps.
+  let a = 17 deg
+  let cap_r = outer_r + 2 mm
+  frame cap_a = place(origin: [cap_r * sin(a), cy - cap_r * cos(a), 17 mm], z: [sin(a), -cos(a), 0], x: [0, 0, 1])
+  frame cap_b = place(origin: [-cap_r * sin(a), cy - cap_r * cos(a), 17 mm], z: [-sin(a), -cos(a), 0], x: [0, 0, 1])
+  sketch flat_a on cap_a { ring = circle(d: 14.6 mm) }
+  seat_a = cut(flat_a, depth: 2.5 mm)
+  sketch flat_b on cap_b { ring = circle(d: 14.6 mm) }
+  seat_b = cut(flat_b, depth: 2.5 mm)
+  lead_a = hole(cap_a, at: [0, 0], d: 4.4 mm, depth: 8 mm)
+  lead_b = hole(cap_b, at: [0, 0], d: 4.4 mm, depth: 8 mm)
+  let in_r = inner_r - 0.5 mm
+  frame sense_a = place(origin: [in_r * sin(a), cy - in_r * cos(a), 17 mm], z: [-sin(a), cos(a), 0], x: [0, 0, 1])
+  frame sense_b = place(origin: [-in_r * sin(a), cy - in_r * cos(a), 17 mm], z: [sin(a), cos(a), 0], x: [0, 0, 1])
+  frame cap_seat_a = place(origin: [(outer_r - 0.5 mm) * sin(a), cy - (outer_r - 0.5 mm) * cos(a), 17 mm], z: [sin(a), -cos(a), 0], x: [0, 0, 1])
+  frame cap_seat_b = place(origin: [-(outer_r - 0.5 mm) * sin(a), cy - (outer_r - 0.5 mm) * cos(a), 17 mm], z: [-sin(a), -cos(a), 0], x: [0, 0, 1])
+
+  // The size screws pass out through both arms, with flush heads inside.
+  frame across = place(origin: [100 mm, -8 mm, 12 mm], z: [1, 0, 0])
+  size_holes = hole(across, at: [0, 0], d: 4.4 mm)
+  sketch sink on xz(8 mm) {
+    cone = polygon([[inner_r - 2 mm, 12 mm], [inner_r - 2 mm, 18.3 mm], [inner_r + 4.3 mm, 12 mm]])
+    outline = cone + mirror(cone, across: y)
+  }
+  head_sinks = cut(sink, axis: x, at: 12 mm)
+  frame screw_a = place(origin: [inner_r, -8 mm, 12 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame screw_b = place(origin: [-inner_r, -8 mm, 12 mm], z: [-1, 0, 0], x: [0, 1, 0])
+
+  frame pad_a = place(origin: [0, cy, 0], z: [0, 0, 1], x: [cos(38 deg), -sin(38 deg), 0])
+  frame pad_b = place(origin: [0, cy, 0], z: [0, 0, 1], x: [-cos(38 deg), -sin(38 deg), 0])
+  frame slide = place(origin: [0, 14 mm, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

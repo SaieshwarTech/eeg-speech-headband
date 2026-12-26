@@ -1,0 +1,13 @@
+partdown 3
+part "Button or light" {
+  material "TPU" (density: 1200 kg/m3)
+  color "#2f8f8a"
+  made by mold
+  or made by print, material "TPU"
+  param d = 12 mm in 5..14 mm "Diameter"
+  param proud = 1.2 mm in 0.2..2 mm "How far it stands out"
+  sketch plan on xy(-6 mm) { disc = circle(d: d) }
+  plug = extrude(plan, 6 mm + proud)
+  soft = fillet(edges(plug.top, plug.sides), min(proud, 0.8 mm) * 0.8)
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

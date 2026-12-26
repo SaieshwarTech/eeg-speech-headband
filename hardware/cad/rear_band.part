@@ -1,0 +1,78 @@
+partdown 3
+part "Rear band and pod" {
+  material "PA12"
+  color "#f4f5f2"
+  made by print(process: "SLS")
+  or made by injection_mold, material "ABS"
+
+  param inner_r = 87.5 mm in 84..94 mm "Inside radius"
+  param wall = 3 mm in 2.5..4 mm "Thickness"
+  param side_h = 24 mm in 20..28 mm "Height at the sides"
+  param pod_w = 80 mm in 70..90 mm "Pod width"
+  param pod_h = 42 mm in 38..50 mm "Pod height"
+  let outer_r = inner_r + wall
+  let tip = -54 mm
+
+  // A U round the back of the head, whose arms slide over the front band.
+  sketch plan on xy {
+    outline = path([outer_r, tip], line([outer_r, 0]), arc([-outer_r, 0], center: [0, 0], way: ccw), line([-outer_r, tip]), line([-inner_r, tip]), line([-inner_r, 0]), arc([inner_r, 0], center: [0, 0], way: cw), line([inner_r, tip]))
+  }
+  band = extrude(plan, 38 mm)
+  // The top edge rises to meet the pod.
+  sketch side_view on yz {
+    outline = path([-46 mm, -1 mm], arc([-46 mm, side_h + 1 mm], center: [-41 mm, 12 mm], way: cw), line([12 mm, side_h]), spline([[35 mm, side_h + 1.5 mm], [62 mm, 34 mm], [80 mm, 37.5 mm], [96 mm, 38.5 mm]], smooth: start), line([96 mm, -1 mm]))
+  }
+  sweep_up = cut(side_view, outside: true)
+  soft_low = fillet(edges(band.bottom), 1.2 mm)
+  soft_top = fillet(edges(sweep_up.walls, band.sides), 1.2 mm)
+
+  // Slots let the band grow from about 54 to 59 cm round.
+  sketch slots_plan on yz { track = slot(from: [-22 mm, 12 mm], to: [-46 mm, 12 mm], width: 4.4 mm) }
+  size_slots = cut(slots_plan)
+
+  // Flat round bosses carry the crown arch.
+  sketch boss_right on yz(outer_r + 1 mm) { disc = circle(d: 17 mm, center: [0, 13 mm]) }
+  right_boss = extrude(boss_right, 3 mm, down: true)
+  sketch boss_left on yz(-outer_r - 1 mm) { disc = circle(d: 17 mm, center: [0, 13 mm]) }
+  left_boss = extrude(boss_left, 3 mm)
+  frame across = place(origin: [100 mm, 0, 13 mm], z: [1, 0, 0])
+  hinge_holes = hole(across, at: [0, 0], d: 4.4 mm)
+  sketch sink on xz {
+    cone = polygon([[inner_r - 2 mm, 13 mm], [inner_r - 2 mm, 19.3 mm], [inner_r + 4.3 mm, 13 mm]])
+    outline = cone + mirror(cone, across: y)
+  }
+  head_sinks = cut(sink, axis: x, at: 13 mm)
+
+  // The pod at the back holds the amplifier, radio and battery.
+  sketch pod_plan on xy {
+    block = rect(pod_w, 42 mm, center: [0, 91 mm], corner: 3 mm)
+    scoop = circle(r: inner_r + 0.5 mm)
+    outline = block - scoop
+  }
+  pod = extrude(pod_plan, pod_h)
+  sketch bay_plan on pod.back { bay = rect(56 mm, 34 mm, center: [0, pod_h / 2], corner: 2 mm) }
+  bay = cut(bay_plan, depth: 19 mm)
+  lid_taps = hole(pod.back, at: [[-33 mm, pod_h / 2], [33 mm, pod_h / 2]], thread: "M2.5", depth: 10 mm)
+  // why: charging only through the dock keeps any cable off the head.
+  charge_pads = hole(pod.bottom, at: [[-12 mm, -104 mm], [12 mm, -104 mm]], d: 6 mm, depth: 1 mm)
+
+  // Three sensors at the back, over the visual area of the brain.
+  let a = 17 deg
+  let in_r = inner_r - 0.5 mm
+  frame sense_m = place(origin: [0, in_r, 20 mm], z: [0, -1, 0], x: [0, 0, 1])
+  frame sense_a = place(origin: [in_r * sin(a), in_r * cos(a), 20 mm], z: [-sin(a), -cos(a), 0], x: [0, 0, 1])
+  frame sense_b = place(origin: [-in_r * sin(a), in_r * cos(a), 20 mm], z: [sin(a), -cos(a), 0], x: [0, 0, 1])
+  lead_m = hole(sense_m, at: [0, 0], d: 4.4 mm, depth: 9 mm)
+  lead_a = hole(sense_a, at: [0, 0], d: 4.4 mm, depth: 9 mm)
+  lead_b = hole(sense_b, at: [0, 0], d: 4.4 mm, depth: 9 mm)
+
+  frame hinge = place(origin: [0, 0, 13 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame screw_a = place(origin: [inner_r, 0, 13 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame screw_b = place(origin: [-inner_r, 0, 13 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame pad_a = place(origin: [0, 0, 0], z: [0, 0, 1], x: [cos(40 deg), sin(40 deg), 0])
+  frame pad_b = place(origin: [0, 0, 0], z: [0, 0, 1], x: [-cos(40 deg), sin(40 deg), 0])
+  frame contact_a = place(origin: [12 mm, 104 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame contact_b = place(origin: [-12 mm, 104 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame slide = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

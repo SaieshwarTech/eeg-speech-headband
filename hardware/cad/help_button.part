@@ -1,0 +1,16 @@
+partdown 3
+part "Help button" {
+  material "ABS"
+  color "#ef7b5a"
+  bought
+  designation "Round push button 30 mm, orange, soft press"
+  // Bigger, orange and domed, so it is found without looking.
+  sketch flange_plan on xy { disc = circle(d: 36 mm) }
+  flange = extrude(flange_plan, 2.5 mm)
+  flange_rim = fillet(edges(flange.top, flange.sides), 1.5 mm)
+  sketch barrel_plan on flange.bottom { barrel = circle(d: 30 mm) }
+  barrel = extrude(barrel_plan, 18 mm)
+  sketch dome_half on xz { half = path([0, 2 mm], line([14 mm, 2 mm]), line([14 mm, 6 mm]), arc([0, 10 mm], radius: 26.5 mm, way: ccw)) }
+  dome = revolve(dome_half, axis: y)
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,24 @@
+partdown 3
+part "Pod lid" {
+  material "PA12"
+  color "#a9d8d3"
+  made by print(process: "SLS")
+  or made by injection_mold, material "ABS"
+  param width = 80 mm in 70..90 mm "Width"
+  param height = 42 mm in 38..50 mm "Height"
+  // Closes the pod, and carries the circuit board on four posts.
+  sketch plan on xz(-112 mm) { outline = rect(width, height, center: [0, height / 2], corner: 3 mm) }
+  lid = extrude(plan, 5 mm, down: true)
+  soft = fillet(edges(lid.back, lid.sides), 4 mm)
+  sketch posts_plan on xz(-112 mm) { posts = repeat(circle(d: 4 mm), at: grid(center: [0, height / 2], count: [2, 2], step: [48 mm, 26 mm])) }
+  posts = extrude(posts_plan, 8.3 mm)
+  screws = hole(lid.back, at: [[-33 mm, height / 2], [33 mm, height / 2]], d: 2.8 mm, countersink_d: 5.4 mm)
+  // One button and one light: all a carer has to look at.
+  button_hole = hole(lid.back, at: [10 mm, height / 2], d: 12.4 mm)
+  light_hole = hole(lid.back, at: [-12 mm, height / 2], d: 6 mm)
+  frame screw_a = place(origin: [33 mm, 117 mm, height / 2], z: [0, -1, 0], x: [1, 0, 0])
+  frame screw_b = place(origin: [-33 mm, 117 mm, height / 2], z: [0, -1, 0], x: [1, 0, 0])
+  frame button = place(origin: [-10 mm, 117 mm, height / 2], z: [0, 1, 0], x: [1, 0, 0])
+  frame light = place(origin: [12 mm, 117 mm, height / 2], z: [0, 1, 0], x: [1, 0, 0])
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

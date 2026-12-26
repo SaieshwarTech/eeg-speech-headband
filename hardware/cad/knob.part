@@ -1,0 +1,19 @@
+partdown 3
+part "Thumb knob" {
+  material "PA12"
+  color "#2f8f8a"
+  made by print(process: "SLS")
+  or made by injection_mold, material "ABS"
+  param d = 18 mm in 15..20 mm "Diameter"
+  param h = 8 mm in 7..10 mm "Height"
+  // Large and grippy, so a carer can set it without tools.
+  sketch plan on xy {
+    disc = circle(d: d)
+    outline = round(disc - spin(circle(d: 3 mm, center: [d / 2 + 0.6 mm, 0]), count: 12), 0.4 mm)
+  }
+  knob = extrude(plan, h)
+  tap = hole(knob.bottom, at: [0, 0], thread: "M4", depth: 6.5 mm)
+  sketch dish_plan on knob.top { dish = circle(d: 11 mm) }
+  dish = cut(dish_plan, depth: 0.8 mm)
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

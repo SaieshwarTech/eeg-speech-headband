@@ -1,0 +1,11 @@
+partdown 3
+part "Screen: lit word" {
+  // why: words light up slowly, at most two a second, since fast flicker can trigger seizures.
+  material "Lit screen image" (density: 1000 kg/m3)
+  color "#ffc857"
+  bought
+  designation ""
+  sketch lit_plan on xy { lit = rect(34 mm, 21.5 mm, center: [0, -18.5 mm], corner: 3 mm) }
+  lit_tile = extrude(lit_plan, 0.3 mm)
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

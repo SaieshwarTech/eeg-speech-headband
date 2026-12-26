@@ -1,0 +1,10 @@
+partdown 3
+part "Headband battery" {
+  material "Li-ion cell" (density: 2300 kg/m3)
+  color "#8fa3b0"
+  bought
+  designation "Protected Li-po cell 3.7 V, 1000 mAh, 50 x 32 x 6 mm"
+  sketch plan on xz(-93.4 mm) { outline = rect(50 mm, 32 mm, center: [0, 21 mm], corner: 2 mm) }
+  cell = extrude(plan, 6 mm, down: true)
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

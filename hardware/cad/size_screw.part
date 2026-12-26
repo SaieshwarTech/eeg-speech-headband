@@ -1,0 +1,12 @@
+partdown 3
+part "Size screw M4 x 12" {
+  material "304 stainless"
+  color "#c4c7ca"
+  bought
+  designation "ISO 10642 M4 x 12"
+  sketch half on xz { half = polygon([[0, 0.2 mm], [3.9 mm, 0.2 mm], [2 mm, 2.1 mm], [2 mm, 12 mm], [0, 12 mm]]) }
+  screw = revolve(half, axis: y)
+  sketch hex on screw.bottom { hex = ngon(6, across: 2.5 mm) }
+  drive = cut(hex, depth: 1.5 mm)
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

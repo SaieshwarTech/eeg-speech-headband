@@ -1,0 +1,17 @@
+partdown 3
+part "Foam pad" {
+  material "Skin-safe silicone foam" (density: 250 kg/m3)
+  color "#cfe6e3"
+  made by cut
+  or made by mold
+  param outer_r = 83.9 mm in 78..94 mm "Outside radius"
+  param thick = 7.5 mm in 5..12 mm "Thickness"
+  param span = 40 deg in 20..50 deg "Arc"
+  // A curved cushion, so that the plastic never rests on the head.
+  sketch plan on xy {
+    outline = stroke([(outer_r - thick / 2) * cos(span / 2), -(outer_r - thick / 2) * sin(span / 2)], arc([(outer_r - thick / 2) * cos(span / 2), (outer_r - thick / 2) * sin(span / 2)], center: [0, 0], way: ccw), width: thick)
+  }
+  pad = extrude(plan, 18 mm)
+  soft = fillet(edges(pad.top + pad.bottom, pad.sides), 2 mm)
+  frame org = place(origin: [0, 0, -3 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

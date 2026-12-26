@@ -1,0 +1,15 @@
+partdown 3
+part "Raised button words" {
+  material "ABS"
+  color "#2f8f8a"
+  made by injection_mold
+  or made by print, material "PLA"
+  // Raised words above the buttons can be read by touch.
+  sketch word_plan on xy {
+    repeat_word = text("AGAIN", height: 3.6 mm, font: bold, at: [-8 mm, 48.5 mm], align: center)
+    back_word = text("BACK", height: 3.6 mm, font: bold, at: [25 mm, 48.5 mm], align: center)
+    help_word = text("CALL HELP", height: 3.6 mm, font: bold, at: [61 mm, 51.5 mm], align: center)
+  }
+  words = extrude(word_plan, 0.6 mm)
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

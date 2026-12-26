@@ -1,0 +1,12 @@
+partdown 3
+part "Light bar" {
+  material "Frosted polycarbonate" (density: 1200 kg/m3)
+  color "#7ff0b0"
+  made by injection_mold
+  or made by machine
+  // Green: ready. Amber: speaking. Orange: help called.
+  sketch plan on xy(-4 mm) { bar = slot(from: [-46 mm, 0], to: [46 mm, 0], width: 8 mm) }
+  bar = extrude(plan, 5.2 mm)
+  soft = fillet(edges(bar.top, bar.sides), 1 mm)
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

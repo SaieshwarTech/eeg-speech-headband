@@ -1,0 +1,26 @@
+partdown 3
+part "Back panel" {
+  material "ABS"
+  color "#a9d8d3"
+  made by injection_mold
+  or made by print, material "PETG"
+  param width = 173.4 mm in 160..214 mm "Width"
+  param height = 134.4 mm in 128..164 mm "Height"
+  let mid_z = 70.5 mm
+  // Closes the unit, and carries the computer board.
+  sketch plan on xz(-42.1 mm) { outline = rect(width, height, center: [0, mid_z], corner: 5.4 mm) }
+  panel = extrude(plan, 2.9 mm, down: true)
+  sketch post_plan on xz(-42.1 mm) { posts = repeat(circle(d: 6 mm), at: grid(center: [0, 88 mm], count: [2, 2], step: [77 mm, 48 mm])) }
+  posts = extrude(post_plan, 6 mm)
+  screws = hole(panel.back, at: [[-82 mm, 8.5 mm], [82 mm, 8.5 mm], [-82 mm, 132.5 mm], [82 mm, 132.5 mm]], d: 3.4 mm)
+  // Slots let warm air out at the top and cool air in below.
+  sketch vent_plan on panel.back { vents = repeat(slot(from: [0, -6 mm], to: [0, 6 mm], width: 3 mm), at: row(from: [-42 mm, 124 mm], to: [42 mm, 124 mm], count: 13)) + repeat(slot(from: [0, -5 mm], to: [0, 5 mm], width: 3 mm), at: row(from: [-42 mm, 40 mm], to: [42 mm, 40 mm], count: 13)) }
+  vents = cut(vent_plan)
+  sketch usb_plan on panel.back { port = slot(from: [57 mm, 22 mm], to: [63 mm, 22 mm], width: 3.6 mm) }
+  usb_port = cut(usb_plan)
+  frame screw_a = place(origin: [-82 mm, 45 mm, 8.5 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame screw_b = place(origin: [82 mm, 45 mm, 8.5 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame screw_c = place(origin: [-82 mm, 45 mm, 132.5 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame screw_d = place(origin: [82 mm, 45 mm, 132.5 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

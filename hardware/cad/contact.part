@@ -1,0 +1,12 @@
+partdown 3
+part "Charging contact" {
+  material "360 brass"
+  color "#d6b25e"
+  bought
+  designation "Gold-plated contact 5.8 x 1 mm"
+  param d = 5.8 mm in 3..6 mm "Diameter"
+  param length = 1 mm in 1..6 mm "Length"
+  sketch plan on xy { disc = circle(d: d) }
+  contact = extrude(plan, length)
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

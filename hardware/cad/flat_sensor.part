@@ -1,0 +1,14 @@
+partdown 3
+part "Forehead sensor" {
+  material "TPU, silver coated" (density: 1300 kg/m3)
+  color "#c9ccd1"
+  bought
+  designation "Dry EEG pad electrode, soft, 18 mm"
+  param d = 18 mm in 14..20 mm "Diameter"
+  sketch disc_plan on xy { disc = circle(d: d) }
+  pad = extrude(disc_plan, 7.5 mm)
+  soft_face = fillet(edges(pad.top, pad.sides), 3 mm)
+  sketch stud_plan on pad.bottom { stud = circle(d: 4 mm) }
+  stud = extrude(stud_plan, 4 mm)
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,20 @@
+partdown 3
+part "EEG amplifier board" {
+  material "FR4" (density: 1850 kg/m3)
+  color "#1f6b4f"
+  bought
+  designation "8-channel EEG amplifier with Bluetooth, custom board"
+  // rough: chip sizes are typical, not from one maker's board.
+  sketch plan on xz(-102 mm) { outline = rect(54 mm, 32 mm, center: [0, 21 mm], corner: 1.5 mm) }
+  board = extrude(plan, 1.6 mm, down: true)
+  sketch amp_plan on board.back { chip = rect(10 mm, 10 mm, center: [10 mm, 21 mm]) }
+  amplifier = extrude(amp_plan, 1.4 mm)
+  sketch radio_plan on board.back { can = rect(12 mm, 16 mm, center: [-10 mm, 21 mm]) }
+  radio = extrude(radio_plan, 2.2 mm)
+  sketch plug_plan on board.back { plugs = rect(16 mm, 4 mm, center: [10 mm, 31 mm]) + rect(6 mm, 4 mm, center: [-12 mm, 10 mm]) }
+  plugs = extrude(plug_plan, 3 mm)
+  color amplifier.end "#2b2d30"
+  color radio.end "#c9ccd1"
+  color plugs.end "#f4f5f2"
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

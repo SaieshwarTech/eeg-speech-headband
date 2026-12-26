@@ -1,0 +1,10 @@
+partdown 3
+part "Rubber foot" {
+  material "Rubber" (density: 1200 kg/m3)
+  color "#6f7a80"
+  bought
+  designation "Stick-on rubber foot 14 x 3 mm"
+  sketch plan on xy { disc = circle(d: 14 mm) }
+  foot = extrude(plan, 3 mm)
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

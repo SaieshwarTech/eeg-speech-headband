@@ -1,0 +1,10 @@
+partdown 3
+part "5-inch screen" {
+  material "Display module" (density: 1700 kg/m3)
+  color "#22303a"
+  bought
+  designation "5 inch IPS display, 800 x 480, 121 x 77 mm"
+  sketch plan on xy { outline = rect(121 mm, 77 mm, corner: 2 mm) }
+  module = extrude(plan, 8 mm, down: true)
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
